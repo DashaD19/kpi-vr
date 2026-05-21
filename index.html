@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spatial Audio — Surface of Revolution of a General Sinusoid</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2d1f1a 0%, #1a1210 100%);
+            min-height: 100vh;
+            color: #f5e6d3;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: row;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 30px;
+            gap: 30px;
+        }
+
+        .canvas-section { flex: 1; }
+
+        h1 {
+            font-size: 1.4rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+            color: #ffb088;
+            letter-spacing: 0.5px;
+        }
+
+        #canvasHolder {
+            background: #0d0908;
+            border-radius: 12px;
+            padding: 10px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4),
+                        inset 0 1px 0 rgba(255, 180, 140, 0.1);
+        }
+
+        #webglCanvas {
+            display: block;
+            border-radius: 8px;
+            background-color: #1a1210;
+        }
+
+        .controls-section {
+            width: 340px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #3d2a22, #2d1f1a);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3),
+                        inset 0 1px 0 rgba(255, 180, 140, 0.08);
+        }
+
+        .card h2 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #ff9966;
+            margin-bottom: 14px;
+        }
+
+        .slider-group { margin-bottom: 14px; }
+        .slider-group:last-child { margin-bottom: 0; }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .slider-label span { font-size: 0.85rem; color: #d4c4b5; }
+
+        .slider-value {
+            font-weight: 600;
+            color: #ffb088;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #1a1210;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff9966, #ff6633);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(255, 102, 51, 0.4);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff9966, #ff6633);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(255, 102, 51, 0.4);
+        }
+
+        .text-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .text-input-group label {
+            font-size: 0.85rem;
+            color: #d4c4b5;
+            min-width: 50px;
+        }
+
+        .text-input-group input {
+            flex: 1;
+            background: #1a1210;
+            color: #f5e6d3;
+            border: 1px solid rgba(255, 180, 140, 0.15);
+            border-radius: 4px;
+            padding: 6px 10px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .text-input-group input:focus { border-color: #ff9966; }
+
+        button {
+            width: 100%;
+            background: linear-gradient(135deg, #ff9966, #ff6633);
+            color: #1a1210;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: none;
+            border-radius: 6px;
+            padding: 10px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(255, 102, 51, 0.3);
+        }
+
+        button:hover { filter: brightness(1.1); }
+
+        .readout-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 180, 140, 0.1);
+        }
+
+        .readout-row span { font-size: 0.85rem; color: #d4c4b5; }
+
+        .readout-value {
+            font-weight: 600;
+            color: #ffb088;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #d4c4b5;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #ff6633;
+            cursor: pointer;
+        }
+
+        #sensorError, #webcamError, #audioError {
+            color: #ffb088;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+    </style>
+
+    <script src="./Utils/m4.js"></script>
+    <script src="./Utils/trackball-rotator.js"></script>
+    <script src="./shaders.js"></script>
+    <script src="./Surface.js"></script>
+    <script src="./Sphere.js"></script>
+    <script src="./StereoCamera.js"></script>
+    <script src="./WebcamQuad.js"></script>
+    <script src="./MagnetometerClient.js"></script>
+    <script src="./SpatialAudio.js"></script>
+    <script src="./main.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="canvas-section">
+            <h1>Spatial Audio — Sphere orbits the Surface of Revolution of a General Sinusoid</h1>
+            <div id="canvasHolder">
+                <canvas id="webglCanvas" width="640" height="640"></canvas>
+            </div>
+            <p id="webcamError"></p>
+            <audio id="songPlayer" src="./song.mp3" preload="auto" loop></audio>
+        </div>
+
+        <div class="controls-section">
+            <div class="card">
+                <h2>Stereo Camera</h2>
+
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Eye Separation</span>
+                        <span class="slider-value" id="eyeSeparationValue">0.18</span>
+                    </div>
+                    <input type="range" id="eyeSeparation" min="0" max="0.6" step="0.005" value="0.18">
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Field of View</span>
+                        <span class="slider-value" id="fieldOfViewValue">60°</span>
+                    </div>
+                    <input type="range" id="fieldOfView" min="20" max="120" step="1" value="60">
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Near Clipping</span>
+                        <span class="slider-value" id="nearClippingValue">0.50</span>
+                    </div>
+                    <input type="range" id="nearClipping" min="0.1" max="3.5" step="0.05" value="0.5">
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Convergence</span>
+                        <span class="slider-value" id="convergenceValue">5.00</span>
+                    </div>
+                    <input type="range" id="convergence" min="1.5" max="12.0" step="0.1" value="5.0">
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Spatial Audio</h2>
+
+                <button id="playPauseButton">Play</button>
+
+                <div class="checkbox-row">
+                    <input type="checkbox" id="filterToggle">
+                    <label for="filterToggle">Low-pass filter (600 Hz, Q=0.7)</label>
+                </div>
+
+                <div class="readout-row">
+                    <span>Source azimuth</span>
+                    <span class="readout-value" id="azimuthValue">0°</span>
+                </div>
+
+                <p id="audioError"></p>
+            </div>
+
+            <div class="card">
+                <h2>Phone Sensor (Magnetometer)</h2>
+
+                <div class="text-input-group">
+                    <label for="phoneIp">Phone IP</label>
+                    <input type="text" id="phoneIp" value="192.168.1.100" placeholder="192.168.1.100">
+                </div>
+
+                <div class="text-input-group">
+                    <label for="phonePort">Port</label>
+                    <input type="text" id="phonePort" value="8080" placeholder="8080">
+                </div>
+
+                <button id="connectSensor">Connect</button>
+
+                <div class="readout-row">
+                    <span>Heading</span>
+                    <span class="readout-value" id="headingValue">—</span>
+                </div>
+
+                <p id="sensorError"></p>
+            </div>
+
+            <div class="card">
+                <h2>Fallback Azimuth (no phone)</h2>
+
+                <div class="checkbox-row">
+                    <input type="checkbox" id="useManualAzimuth">
+                    <label for="useManualAzimuth">Override sensor with slider / arrows</label>
+                </div>
+
+                <div class="slider-group" style="margin-top: 12px;">
+                    <div class="slider-label">
+                        <span>Manual azimuth</span>
+                    </div>
+                    <input type="range" id="manualAzimuth" min="-180" max="180" step="1" value="0">
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
